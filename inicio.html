@@ -3,19 +3,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>REFUA · Identificación médica de emergencia con QR y NFC</title>
 <meta name="description" content="REFUA vincula una pulsera, tarjeta o sticker con QR/NFC a los datos médicos críticos de una persona, para que rescatistas y personal médico los vean en segundos.">
-<meta name="theme-color" content="#2C6670">
+<meta name="theme-color" content="#005b60">
 <meta property="og:type" content="website">
 <meta property="og:title" content="REFUA · Identificación médica de emergencia">
 <meta property="og:description" content="Alergias, patologías y contactos del paciente en segundos, con un escaneo QR o NFC.">
 <meta property="og:image" content="https://refua.com.ve/assets/og.jpg">
 <link rel="icon" href="/assets/favicon.png" type="image/png">
-<link rel="preload" as="image" href="/assets/poster-sticker.webp" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/escaneo-casco.webp" fetchpriority="high">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <script>if("IntersectionObserver"in window)document.documentElement.classList.add("js")</script>
 <style>
 :root{
   --ink:#1d1d1f;--gray:#6e6e73;--bg2:#f5f5f7;--line:rgba(0,0,0,.12);
-  --teal:#2c6670;--teal-d:#1c4a53;--green:#60c098;--red:#c4170c;--red-d:#9f1209;--night:#0b1d21;
+  --teal:#006c70;--teal-d:#03434b;--green:#28c4b0;--red:#c4170c;--red-d:#9f1209;--night:#0b1d21;
   --mint:#e6f6f3;--mint2:#cdeee8;--ok:#0a6b2f;--redbg:#fde8e6;
   --ease-out:cubic-bezier(.23,1,.32,1);
   --r:1.75rem;--pad:clamp(1.25rem,4vw,2rem);
@@ -48,7 +48,7 @@ header nav a:not(.btn){color:rgba(29,29,31,.8);text-decoration:none;transition:c
 /* Botones y enlaces */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.8rem 1.5rem;border-radius:999px;font-weight:600;font-size:1.0625rem;line-height:1.2;text-decoration:none;letter-spacing:-.01em;transition:transform .14s var(--ease-out),background-color .2s ease;-webkit-tap-highlight-color:transparent}
 .btn:active{transform:scale(.97)}
-.btn-r{background:var(--red);color:#fff}
+.btn-r{background:var(--teal);color:#fff}
 .btn-xl{padding:1rem 1.9rem;font-size:1.125rem}
 .btn-w{background:#fff;color:var(--teal-d)}
 header nav .btn{padding:.42rem .95rem;font-size:.8125rem;white-space:nowrap}
@@ -57,7 +57,7 @@ header nav .btn{padding:.42rem .95rem;font-size:.8125rem;white-space:nowrap}
 .more::after{content:"\203A";margin-left:.35em;font-size:1.25em;line-height:1;transition:transform .2s var(--ease-out)}
 @media (hover:hover) and (pointer:fine){
   header nav a:not(.btn):hover{color:#000}
-  .btn-r:hover{background:var(--red-d)}
+  .btn-r:hover{background:var(--teal-d)}
   .btn-w:hover{background:var(--mint)}
   .more:hover{text-decoration:underline}
   .more:hover::after{transform:translateX(3px)}
@@ -265,6 +265,23 @@ footer .brand img:last-child{width:5rem}
 @media(prefers-reduced-transparency:reduce){header{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-contrast:more){:root{--gray:#3d3d40;--line:rgba(0,0,0,.4)}.night .sub,.why p,.moto p,.stat p{color:#fff}}
 @media print{.js [data-r]{opacity:1;transform:none}header{position:static}}
+
+/* Identidad REFUA: petróleo, turquesa y blanco. */
+.hero{background:radial-gradient(ellipse at 85% 0%,#087f80 0,transparent 48%),linear-gradient(135deg,#033c49,#064c50);color:white}
+.hero h1{color:white;max-width:16em;font-size:clamp(2.5rem,6.2vw,5rem)}
+.hero h1 em{background:none;color:#8ae7d8}
+.hero .lead{color:#d0e9e7;max-width:36rem;font-size:clamp(1.1rem,2vw,1.35rem)}
+.hero .tag{color:#9be4d8;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase}
+.hero .facts{color:#c6e2df;font-size:.85rem}
+.hero .btn-r{background:#fff;color:#03434b}.hero .more{color:#b3f1e6;font-size:1rem}
+.hero .stage{max-width:58rem;margin-top:3rem;gap:1.5rem}
+.hero .art{aspect-ratio:4/5}.hero .devwrap{background:#eaf5f2}
+header .w{height:4.5rem}header nav{gap:1.2rem}.brand{flex-shrink:0}
+.sec{padding:clamp(3.5rem,7vw,6rem) 0}.tile{border-radius:1.25rem}
+.video-label{position:absolute;bottom:0;left:0;right:0;padding:3rem 1.25rem 1.25rem;color:white;font-weight:600;background:linear-gradient(transparent,rgba(0,32,36,.85))}
+.vf figcaption{text-align:left;color:var(--teal-d);font-weight:600}.vt{border:1px solid #d9e7e5}
+@media(max-width:760px){header .w{height:4rem}.hero .stage{grid-template-columns:1fr 1fr;gap:.75rem}.devwrap{padding:1rem .5rem}.phone{width:100%}.card{font-size:.7rem}.card strong{font-size:.75rem}.card h2{font-size:.65rem}.card div{padding:.3rem .5rem}.card .tel{font-size:.7rem}.card small{font-size:.6rem}.video-label{font-size:.8rem;padding:2rem .75rem .75rem}.hero .art{aspect-ratio:auto}.hero .stage .play{transform:scale(.75)}}
+@media(max-width:420px){.hero .stage{grid-template-columns:1fr}.hero .art{aspect-ratio:4/5}.hero .devwrap{display:none}}
 </style></head>
 <body>
 
@@ -275,12 +292,12 @@ footer .brand img:last-child{width:5rem}
   </a>
   <nav>
     <a href="#como">Cómo funciona</a>
-    <a href="#ecosistema">Ecosistema</a>
+
     <a href="#accion">En acción</a>
     <a href="#productos">Productos</a>
-    <a href="#quien">Para quién</a>
-    <a href="#instituciones">Instituciones</a>
-    <a class="btn btn-r" href="/?id=REF-00001"><span class="lg">Probar la ficha en vivo</span><span class="sm">Probar en vivo</span></a>
+
+    <a href="/aliados.html">Profesionales e instituciones</a>
+    <a class="btn btn-r" href="#instituciones">Contactar</a>
   </nav>
 </div></header>
 
@@ -288,19 +305,19 @@ footer .brand img:last-child{width:5rem}
 <section class="hero">
   <div class="w">
     <span class="tag" data-r>Protección real y accesible para todos</span>
-    <h1 data-r style="--i:1">En una emergencia, el desconocimiento <em>cuesta vidas.</em></h1>
-    <p class="lead" data-r style="--i:2">Si hoy sufres un accidente o te desmayas en la calle, los paramédicos no saben si eres diabético, alérgico o a quién llamar. REFUA pone tu información médica crítica y contactos de emergencia en una pulsera o sticker inteligente que puedes escanear en un segundo.</p>
+    <h1 data-r style="--i:1">Tu información vital.<br><em>Cuando más importa.</em></h1>
+    <p class="lead" data-r style="--i:2">Alergias, medicación y contactos de emergencia al alcance de un escaneo. Una pulsera o sticker con QR y NFC para ayudar a quienes te atienden.</p>
     <div class="cta" data-r style="--i:3">
       <a class="btn btn-r btn-xl" href="/?id=REF-00001">Probar la ficha en vivo <span aria-hidden="true">→</span></a>
-      <a class="more" href="#productos">Conoce más sobre REFUA</a>
+      <a class="more" href="#como">Ver cómo funciona</a>
     </div>
-    <ul class="facts" data-r style="--i:4"><li>QR y NFC</li><li>Sin app ni registro</li><li>Optimizada para 3G o zonas sin electricidad.</li></ul>
+    <ul class="facts" data-r style="--i:4"><li>QR y NFC</li><li>Sin app ni registro</li><li>Consulta con conexión a internet</li></ul>
   </div>
   <div class="w stage">
     <div class="tile art" data-r>
       <a class="yt" href="https://www.youtube.com/shorts/BnwF_4OOg48" target="_blank" rel="noopener noreferrer" data-yt="BnwF_4OOg48" data-title="¿Qué es REFUA?" aria-label="Reproducir video: el sticker de REFUA en uso en la calle">
-        <img src="/assets/poster-sticker.webp" width="720" height="1280" alt="" fetchpriority="high" decoding="async">
-        <span class="play" aria-hidden="true"></span>
+        <img src="/assets/escaneo-casco.webp" width="720" height="1280" alt="" fetchpriority="high" decoding="async">
+        <span class="play" aria-hidden="true"></span><span class="video-label">Ver video de REFUA</span>
       </a>
     </div>
     <div class="tile devwrap" data-r style="--i:1">
@@ -342,9 +359,9 @@ footer .brand img:last-child{width:5rem}
   <div class="vids">
     <figure class="vf" data-r>
       <div class="tile vt">
-        <a class="yt" href="https://www.youtube.com/shorts/JnTwCVou7i0" target="_blank" rel="noopener noreferrer" data-yt="JnTwCVou7i0" data-title="Sticker REFUA en acción." aria-label="Reproducir video: presentación de REFUA y sus cofundadores">
-        <img src="/assets/poster-fundadores.webp" width="720" height="1280" alt="" loading="lazy" decoding="async">
-        <span class="play" aria-hidden="true"></span>
+        <a class="yt" href="https://www.youtube.com/shorts/JnTwCVou7i0" target="_blank" rel="noopener noreferrer" data-yt="JnTwCVou7i0" data-title="Sticker REFUA en acción." aria-label="Reproducir video: sticker REFUA en acción">
+        <img src="/assets/escaneo-ilustrativo.webp" width="720" height="1280" alt="" loading="lazy" decoding="async">
+        <span class="play" aria-hidden="true"></span><span class="video-label">Ver video de REFUA</span>
       </a>
       </div>
       <figcaption>El Sticker REFUA en función.</figcaption>
@@ -353,7 +370,7 @@ footer .brand img:last-child{width:5rem}
       <div class="tile vt">
         <a class="yt" href="https://www.youtube.com/shorts/D6Q5IyRBLdg" target="_blank" rel="noopener noreferrer" data-yt="D6Q5IyRBLdg" data-title="La pulsera de REFUA en una emergencia en la calle" aria-label="Reproducir video: la pulsera de REFUA en una emergencia en la calle">
         <img src="/assets/pulsera.webp" width="640" height="603" alt="" loading="lazy" decoding="async" style="object-position:58% 50%">
-        <span class="play" aria-hidden="true"></span>
+        <span class="play" aria-hidden="true"></span><span class="video-label">Ver video de REFUA</span>
       </a>
       </div>
       <figcaption>La pulsera de REFUA en una emergencia en la calle.</figcaption>
@@ -524,7 +541,7 @@ footer .brand img:last-child{width:5rem}
 <section class="end"><div class="w">
   <h2 data-r>Mira cómo se ve una ficha real.</h2>
   <p data-r style="--i:1">Abre el ejemplo en tu teléfono y comprueba lo rápido que carga.</p>
-  <a class="btn btn-r btn-xl" data-r style="--i:2" href="/?id=REF-00001">Probar la experiencia en vivo <span aria-hidden="true">→</span></a>
+  <a class="more" data-r style="--i:2" href="#productos">Explorar los dispositivos <span aria-hidden="true">→</span></a>
 </div></section>
 
 <section class="sec biz" id="instituciones"><div class="w">
@@ -549,7 +566,7 @@ footer .brand img:last-child{width:5rem}
   </div>
   <div class="bizcta cta" data-r>
     <a class="btn btn-w btn-xl" href="mailto:contacto@refua.com.ve?subject=REFUA%20-%20Instituciones%20e%20Inversiones">Hablar con el equipo de REFUA / Inversiones</a>
-    <a class="more" style="color:#fff" href="mailto:contacto@refua.com.ve?subject=REFUA%20-%20Quiero%20ser%20profesional%20aliado">Soy profesional de salud</a>
+    <a class="more" style="color:#fff" href="/aliados.html">Soy profesional de salud</a>
   </div>
 </div></section>
 </main>

@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#2C6670">
+<meta name="theme-color" content="#005b60">
 <title>REFUA · Panel de administración</title>
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <style>
 :root{
-  --t900:#1c4a53;--t700:#2c6670;--t600:#3a8088;--t500:#48b0b0;--g500:#60c098;--m200:#cdeee8;--m100:#e6f6f3;--m50:#f4fbf9;
+  --t900:#03434b;--t700:#006c70;--t600:#3a8088;--t500:#48b0b0;--g500:#60c098;--m200:#cdeee8;--m100:#e6f6f3;--m50:#f4fbf9;
   --ink:#16343c;--mute:#5a7279;--line:#d6e5e3;--bg:#eff6f5;--red:#c4170c;--redbg:#fde8e6;--ok:#0a6b2f;--okbg:#e5f5ea;
   --grad:linear-gradient(135deg,#2c6670,#2f8a74);
 }
@@ -128,6 +128,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--t500);outline:3px sol
   .bar .btn-o{display:none}
   .bar .btn-ok{max-width:none}
 }
+
+.records-scroll{overflow-x:auto;margin:20px 0}.records-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}.records-table th,.records-table td{padding:12px 8px;border-bottom:1px solid var(--line)}.records-table th{color:var(--mute)}.records-table td:last-child{display:flex;gap:8px;flex-wrap:wrap}.records-table .danger{color:#a21c14}.records-table code{white-space:nowrap}#records-state{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;max-width:100%}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
 </head>
 <body>
@@ -167,6 +169,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--t500);outline:3px sol
 
   <!-- PANEL -->
   <section id="section-app" hidden>
+    <section class="finder" aria-labelledby="records-title">
+      <h1 id="records-title">Fichas médicas</h1>
+      <p>Busca, revisa y administra las fichas registradas. La información clínica completa se muestra al abrir una ficha.</p>
+      <form class="find-row" id="records-search">
+        <input id="records-query" aria-label="Buscar por nombre, cédula o código" placeholder="Nombre, cédula o código" maxlength="80">
+        <select id="records-state" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="activo">Activas</option><option value="inactivo">Inactivas</option><option value="bloqueado">Bloqueadas</option></select>
+        <button class="btn btn-p" type="submit">Buscar</button>
+      </form>
+      <p id="records-status" role="status" aria-live="polite"></p>
+      <div class="records-scroll"><table class="records-table"><caption class="sr-only">Listado de fichas médicas</caption><thead><tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead><tbody id="records-body"></tbody></table></div>
+      <div class="find-row"><button class="btn btn-o btn-sm" id="records-prev" type="button" disabled>Anterior</button><span id="records-page"></span><button class="btn btn-o btn-sm" id="records-next" type="button" disabled>Siguiente</button></div>
+    </section>
 
     <div class="finder">
       <h1>Ficha del paciente</h1>
@@ -349,16 +363,28 @@ input:focus,select:focus,textarea:focus{border-color:var(--t500);outline:3px sol
     let consentPrev = null; // consentimiento ya registrado de la ficha cargada
     let toastT = null;
 
-    function mostrarApp(email) {
+    async function mostrarApp(email) {
+        const { data: sessionData } = await _supabase.auth.getSession();
+        const user = sessionData && sessionData.session && sessionData.session.user;
+        const { data: membership, error: accessError } = user ? await _supabase.from('refua_admins').select('user_id').eq('user_id', user.id).maybeSingle() : { data: null };
+        if (accessError || !membership) {
+            await _supabase.auth.signOut();
+            $('login-error').textContent = 'Esta cuenta no tiene permisos de administración o no se pudo verificar el acceso. Contacta con REFUA.';
+            $('login-error').hidden = false;
+            return;
+        }
         $('section-login').hidden = true;
         $('section-app').hidden = false;
         $('session-bar').hidden = false;
         if (email) $('user-email').textContent = email;
+        cargarListado();
     }
 
     // Si ya hay sesión iniciada, no pedir login de nuevo al recargar
-    _supabase.auth.getSession().then(({ data }) => {
-        if (data && data.session) mostrarApp(data.session.user.email);
+    document.addEventListener('DOMContentLoaded', () => {
+        _supabase.auth.getSession().then(({ data }) => {
+            if (data && data.session) mostrarApp(data.session.user.email);
+        });
     });
 
     async function login() {
@@ -663,6 +689,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--t500);outline:3px sol
             setModo('Editando ' + id, 'edit');
             mostrarMensaje('✅ Ficha guardada correctamente.', 'success');
             mostrarEnlace(id, data[0].estado);
+            cargarListado();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     }
@@ -681,5 +708,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--t500);outline:3px sol
     }
 </script>
 
+<script src="/assets/admin-records.js"></script>
 </body>
 </html>
