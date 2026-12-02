@@ -1,0 +1,14 @@
+{
+  "name": "refua-platform",
+  "compatibility_date": "2026-12-02",
+  "main": "src/worker.js",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/admin-login"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ADMIN_ATTEMPTS", "class_name": "AdminAttempts" }]
+  },
+  "migrations": [{ "tag": "admin-attempts-v1", "new_sqlite_classes": ["AdminAttempts"] }]
+}
