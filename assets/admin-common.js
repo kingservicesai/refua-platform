@@ -39,16 +39,35 @@ let toastT = null;
             err.hidden = false;
             return;
         }
+        const key = 'refua_admin_attempts_v1';
+        let attempts;
+        try { attempts = JSON.parse(localStorage.getItem(key)); } catch { attempts = null; }
+        if (!attempts || Date.now() - attempts.start >= 300000) attempts = { start: Date.now(), count: 0 };
+        if (attempts.count >= 3) {
+            err.textContent = 'Límite de 3 intentos alcanzado en este dispositivo. Espera 5 minutos.';
+            err.hidden = false;
+            return;
+        }
+        attempts.count++;
+        try { localStorage.setItem(key, JSON.stringify(attempts)); } catch {}
         const btn = $('btn-login');
         btn.disabled = true; btn.textContent = 'Entrando…';
-        const { data, error } = await _supabase.auth.signInWithPassword({ email, password });
-        btn.disabled = false; btn.textContent = 'Iniciar sesión';
-        if (error) {
-            err.textContent = 'No se pudo iniciar sesión: ' + error.message;
-            err.hidden = false;
-        } else {
+        try {
+            const response = await fetch('/api/admin-login', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }), cache: 'no-store'
+            });
+            const result = await response.json();
+            if (!response.ok) throw Error(result.error || 'No se pudo iniciar sesión.');
+            const { data, error } = await _supabase.auth.setSession({ access_token: result.access_token, refresh_token: result.refresh_token });
+            if (error) throw error;
             $('login-pass').value = '';
-            mostrarApp((data && data.user && data.user.email) || email);
+            await mostrarApp((data && data.user && data.user.email) || email);
+        } catch (error) {
+            err.textContent = error.message || 'No se pudo iniciar sesión. Intenta de nuevo más tarde.';
+            err.hidden = false;
+        } finally {
+            btn.disabled = false; btn.textContent = 'Iniciar sesión';
         }
     }
 
