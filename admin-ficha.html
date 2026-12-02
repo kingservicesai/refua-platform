@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#005b60">
+<title>REFUA · Crear o editar ficha</title>
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="brand">
+    <img src="/assets/logo-icon.png" width="207" height="220" alt="">
+    <img src="/assets/logo-wordmark.png" width="420" height="87" alt="REFUA">
+    <span class="badge">Panel de administración</span>
+  </div>
+  <div class="session" id="session-bar" hidden>
+    <span id="user-email"></span>
+    <button class="btn btn-o btn-sm" type="button" onclick="logout()">Cerrar sesión</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+
+  <!-- ACCESO -->
+  <section id="section-login" class="login">
+    <img class="logo" src="/assets/logo-icon.png" width="207" height="220" alt="REFUA">
+    <h1>Acceso de administradores</h1>
+    <p class="lead">Solo personal autorizado de REFUA.</p>
+    <form id="login-form" onsubmit="event.preventDefault();login()">
+      <p class="err" id="login-error" hidden></p>
+      <div class="f">
+        <label for="login-email">Correo electrónico</label>
+        <input type="email" id="login-email" placeholder="admin@refua.com.ve" autocomplete="username" required>
+      </div>
+      <div class="f">
+        <label for="login-pass">Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-p" id="btn-login" type="submit">Iniciar sesión</button>
+    </form>
+  </section>
+
+<section id="section-app" hidden><nav class="admin-nav" aria-label="Administración"><a href="/admin.html">Resumen</a><a href="/admin-aliados.html">Aprobar aliados</a><a href="/admin-pacientes.html">Base de pacientes</a><a aria-current="page" href="/admin-ficha.html">Crear ficha y QR</a></nav>    <div class="finder">
+      <h1>Ficha del paciente</h1>
+      <p>Escribe el código del sticker o pulsera. Si ya existe se carga para editarlo; si no, se crea una ficha nueva. Para fichas reales usa «Generar código»: crea un código aleatorio que nadie puede adivinar.</p>
+      <div class="find-row">
+        <input type="text" id="search-id" placeholder="REF-00001" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código del dispositivo">
+        <button class="btn btn-p" type="button" onclick="buscarPaciente()">Cargar / Buscar</button>
+        <button class="btn btn-o" type="button" onclick="generarCodigo()" title="Crea un código aleatorio difícil de adivinar">Generar código</button>
+      </div>
+      <span class="chip" id="modo">Sin código cargado</span>
+    </div>
+
+    <div class="link" id="linkbox" hidden></div>
+
+    <details class="panel lote" id="lote">
+      <summary><b>+</b><h2>Lote para fábrica (CSV)</h2></summary>
+      <div class="body">
+        <p class="hint" style="margin:0 0 14px">Genera códigos aleatorios para fabricar pulseras y stickers. Se guardan en la base de datos como «inactivo» (no muestran nada hasta que los actives) y se descarga un archivo CSV con el código y el enlace de cada uno, para enviarlo a la fábrica.</p>
+        <div class="g2">
+          <div class="f">
+            <label for="lote_n">Cantidad (1 a 5000)</label>
+            <input type="number" id="lote_n" min="1" max="5000" value="100" inputmode="numeric">
+          </div>
+          <div class="f">
+            <label for="lote_tag">Nombre del lote</label>
+            <input type="text" id="lote_tag" maxlength="30" placeholder="Ej: stickers-casco-01" autocomplete="off">
+          </div>
+        </div>
+        <button class="btn btn-p" type="button" id="btn-lote" onclick="generarLote()">Generar lote y descargar CSV</button>
+        <p class="hint" id="lote-info">Guarda el archivo en un lugar seguro y envíalo solo a la fábrica, con un acuerdo de confidencialidad: quien tenga la lista conoce los enlaces de ese lote.</p>
+      </div>
+    </details>
+
+    <form id="patient-form" onsubmit="guardarPaciente(event)">
+
+      <div class="panel">
+        <header><b>1</b><h2>Dispositivo</h2></header>
+        <div class="body g2">
+          <div class="f est">
+            <label for="estado">Estado</label>
+            <span class="dot" id="estado-dot"></span>
+            <select id="estado">
+              <option value="inactivo">Inactivo (sin datos / no vendido)</option>
+              <option value="activo">Activo (visible al escanear)</option>
+              <option value="bloqueado">Bloqueado (perdido / reportado)</option>
+            </select>
+          </div>
+          <div class="f">
+            <label for="cliente_tipo">Tipo de cliente / convenio</label>
+            <select id="cliente_tipo">
+              <option value="publico">Público general</option>
+              <option value="aseguradora">Aseguradora</option>
+              <option value="gobierno">Gobierno / ente público</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <header><b>2</b><h2>Datos del paciente</h2></header>
+        <div class="body">
+          <div class="f">
+            <label for="nombre_completo">Nombre completo</label>
+            <input type="text" id="nombre_completo" maxlength="120" required autocomplete="off">
+          </div>
+          <div class="g2">
+            <div class="f">
+              <label for="cedula">Cédula de identidad / pasaporte</label>
+              <input type="text" id="cedula" maxlength="30" required autocomplete="off" placeholder="Ej: V-12345678">
+            </div>
+            <div class="f">
+              <label for="grupo_sanguineo">Grupo sanguíneo y factor RH</label>
+              <select id="grupo_sanguineo">
+                <option value="">Desconocido / sin dato</option>
+                <option value="O+">O positivo (O+)</option>
+                <option value="O-">O negativo (O-)</option>
+                <option value="A+">A positivo (A+)</option>
+                <option value="A-">A negativo (A-)</option>
+                <option value="B+">B positivo (B+)</option>
+                <option value="B-">B negativo (B-)</option>
+                <option value="AB+">AB positivo (AB+)</option>
+                <option value="AB-">AB negativo (AB-)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <header><b>3</b><h2>Información médica crítica</h2></header>
+        <div class="body">
+          <div class="f">
+            <label for="alergias">Alergias críticas</label>
+            <textarea id="alergias" maxlength="300" placeholder="Ej: Penicilina, AINEs"></textarea>
+            <p class="hint">Si no tiene, escribe «Ninguna conocida»: un campo vacío se muestra como «sin datos» y no es lo mismo.</p>
+          </div>
+          <div class="f">
+            <label for="patologias">Patologías de base</label>
+            <textarea id="patologias" maxlength="300" placeholder="Ej: Diabetes tipo 2, hipertensión"></textarea>
+          </div>
+          <div class="f">
+            <label for="medicacion">Medicación continua</label>
+            <textarea id="medicacion" maxlength="300" placeholder="Ej: Metformina 850 mg"></textarea>
+            <p class="hint">Máximo 300 caracteres por campo, para que la ficha cargue rápido con poca señal.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <header><b>4</b><h2>Contactos de emergencia</h2></header>
+        <div class="body">
+          <div class="contact">
+            <h3>Contacto 1</h3>
+            <div class="g2">
+              <div class="f">
+                <label for="contacto_1_nombre">Nombre y parentesco</label>
+                <input type="text" id="contacto_1_nombre" maxlength="80" placeholder="Ej: María Pérez (madre)" autocomplete="off">
+              </div>
+              <div class="f">
+                <label for="contacto_1_telefono">Teléfono</label>
+                <input type="tel" id="contacto_1_telefono" maxlength="20" placeholder="Ej: 04141234567" autocomplete="off">
+              </div>
+            </div>
+          </div>
+          <div class="contact">
+            <h3>Contacto 2 (opcional)</h3>
+            <div class="g2">
+              <div class="f">
+                <label for="contacto_2_nombre">Nombre y parentesco</label>
+                <input type="text" id="contacto_2_nombre" maxlength="80" placeholder="Ej: Carlos Pérez (hermano)" autocomplete="off">
+              </div>
+              <div class="f">
+                <label for="contacto_2_telefono">Teléfono</label>
+                <input type="tel" id="contacto_2_telefono" maxlength="20" placeholder="Ej: 04127654321" autocomplete="off">
+              </div>
+            </div>
+          </div>
+          <p class="hint" style="margin:-4px 0 14px">Los teléfonos se guardan en formato internacional (04141234567 pasa a +584141234567).</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <header><b>5</b><h2>Consentimiento</h2></header>
+        <div class="body">
+          <div class="f">
+            <label for="consent_tipo">Quién otorga el consentimiento</label>
+            <select id="consent_tipo">
+              <option value="titular">El propio titular (mayor de edad)</option>
+              <option value="representante_legal">Representante legal (menor de edad o persona bajo representación)</option>
+            </select>
+          </div>
+          <label class="chk" id="consent-box">
+            <input type="checkbox" id="consent_ok">
+            <span>Confirmo que se explicó y se aceptó el <a href="/consentimiento.html" target="_blank" rel="noopener">consentimiento informado</a> y la <a href="/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>, incluido que la ficha es visible para cualquier persona que escanee el código, y que los contactos de emergencia fueron informados.</span>
+          </label>
+          <p class="hint" id="consent-info">Obligatorio para activar una ficha. Se guarda la fecha, la versión del texto y quién lo registró. Para retirar el consentimiento, cambia el estado a «Bloqueado».</p>
+        </div>
+      </div>
+
+      <div class="bar"><div class="in">
+        <button class="btn btn-o" type="button" onclick="limpiarFormulario()">Limpiar</button>
+        <button class="btn btn-ok" id="btn-save" type="submit">💾 Guardar ficha</button>
+      </div></div>
+    </form>
+</section></div><div class="toast" id="msg" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
+<script src="/assets/admin-common.js"></script>
+<script src="/assets/vendor/qrcode.js"></script>
+<script src="/assets/admin-qr.js"></script>
+<script src="/assets/admin-form.js"></script>
+</body></html>

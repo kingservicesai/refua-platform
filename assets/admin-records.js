@@ -28,17 +28,15 @@ async function cargarListado() {
                 const cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell);
             }
             const actions = document.createElement('td');
-            const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'btn btn-o btn-sm'; edit.textContent = 'Abrir / editar';
-            edit.setAttribute('aria-label', 'Abrir ficha ' + record.id_codigo);
-            edit.onclick = async () => {
-                if (recordsBusy) return;
-                if (idCargado && idCargado !== record.id_codigo && !confirm('Abrir otra ficha descartará los cambios sin guardar. ¿Continuar?')) return;
-                $('search-id').value = record.id_codigo; await buscarPaciente(); $('search-id').scrollIntoView({ block: 'center' });
-            };
+            const view = document.createElement('button'); view.type = 'button'; view.className = 'btn btn-o btn-sm'; view.textContent = 'Ver ficha';
+            view.onclick = () => verFicha(record.id_codigo);
+            const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'btn btn-o btn-sm'; edit.textContent = 'Editar / QR';
+            edit.setAttribute('aria-label', 'Editar ficha ' + record.id_codigo);
+            edit.onclick = () => editarFicha(record.id_codigo);
             const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn btn-o btn-sm danger'; remove.textContent = 'Eliminar';
             remove.setAttribute('aria-label', 'Eliminar ficha ' + record.id_codigo);
             remove.onclick = () => eliminarFicha(record, remove);
-            actions.append(edit, remove); row.appendChild(actions); $('records-body').appendChild(row);
+            actions.append(view, edit, remove); row.appendChild(actions); $('records-body').appendChild(row);
         }
         $('records-status').textContent = count ? `${count} fichas encontradas. Mostrando ${recordsPage * recordsSize + 1}–${recordsPage * recordsSize + data.length}.` : 'No hay fichas para esta búsqueda.';
         $('records-page').textContent = `Página ${recordsPage + 1} de ${Math.max(1, Math.ceil(count / recordsSize))}`;
@@ -56,7 +54,7 @@ async function eliminarFicha(record, button) {
     try {
         const { data, error } = await _supabase.from('pacientes').delete().eq('id_codigo', record.id_codigo).select('id_codigo');
         if (error || !data || data.length !== 1) throw error || new Error('Sin permiso o ficha ya eliminada');
-        if (idCargado === record.id_codigo) limpiarFormulario();
+        if (detailId === record.id_codigo) cerrarDetalle();
         mostrarMensaje('Ficha eliminada. El código ya no muestra información.', 'success');
         await cargarListado();
     } catch (error) {
@@ -70,3 +68,28 @@ $('records-search').addEventListener('submit', event => {
 });
 $('records-prev').onclick = () => { if (recordsPage) { recordsPage--; cargarListado(); } };
 $('records-next').onclick = () => { recordsPage++; cargarListado(); };
+
+let detailId = null, detailVersion = 0;
+function editarFicha(id) {
+    try { sessionStorage.setItem('refua_admin_edit', id); location.assign('/admin-ficha.html'); }
+    catch { mostrarMensaje('No se pudo abrir el editor. Permite el almacenamiento de sesión del navegador.', 'error'); }
+}
+function cerrarDetalle() { ++detailVersion; detailId = null; $('detail-body').replaceChildren(); $('patient-detail').hidden = true; }
+async function verFicha(id) {
+    const version = ++detailVersion; detailId = null;
+    $('patient-detail').hidden = false; $('detail-body').textContent = 'Cargando ficha…'; $('detail-edit').disabled = true;
+    $('patient-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    try {
+        const { data, error } = await _supabase.from('pacientes').select('*').eq('id_codigo', id).maybeSingle();
+        if (version !== detailVersion) return;
+        if (error || !data) throw error || Error('Ficha inexistente');
+        const dl = document.createElement('dl');
+        for (const [field, title] of Object.entries({id_codigo:'Código',estado:'Estado',nombre_completo:'Nombre',cedula:'Cédula',grupo_sanguineo:'Grupo sanguíneo',alergias:'Alergias',patologias:'Patologías',medicacion:'Medicación',contacto_1_nombre:'Contacto 1',contacto_1_telefono:'Teléfono 1',contacto_2_nombre:'Contacto 2',contacto_2_telefono:'Teléfono 2',consentimiento_fecha:'Consentimiento registrado'})) {
+            const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = title; dd.textContent = data[field] || 'Sin datos registrados'; dl.append(dt,dd);
+        }
+        $('detail-body').replaceChildren(dl); detailId = id; $('detail-edit').disabled = false;
+    } catch { if (version === detailVersion) $('detail-body').textContent = 'No se pudo cargar esta ficha. Vuelve a seleccionarla para reintentar.'; }
+}
+$('detail-edit').onclick = () => { if (detailId) editarFicha(detailId); };
+$('detail-close').onclick = cerrarDetalle;
+window.initAdminPage = cargarListado;

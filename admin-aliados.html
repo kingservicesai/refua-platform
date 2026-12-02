@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#005b60">
+<title>REFUA · Aprobar aliados</title>
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="brand">
+    <img src="/assets/logo-icon.png" width="207" height="220" alt="">
+    <img src="/assets/logo-wordmark.png" width="420" height="87" alt="REFUA">
+    <span class="badge">Panel de administración</span>
+  </div>
+  <div class="session" id="session-bar" hidden>
+    <span id="user-email"></span>
+    <button class="btn btn-o btn-sm" type="button" onclick="logout()">Cerrar sesión</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+
+  <!-- ACCESO -->
+  <section id="section-login" class="login">
+    <img class="logo" src="/assets/logo-icon.png" width="207" height="220" alt="REFUA">
+    <h1>Acceso de administradores</h1>
+    <p class="lead">Solo personal autorizado de REFUA.</p>
+    <form id="login-form" onsubmit="event.preventDefault();login()">
+      <p class="err" id="login-error" hidden></p>
+      <div class="f">
+        <label for="login-email">Correo electrónico</label>
+        <input type="email" id="login-email" placeholder="admin@refua.com.ve" autocomplete="username" required>
+      </div>
+      <div class="f">
+        <label for="login-pass">Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-p" id="btn-login" type="submit">Iniciar sesión</button>
+    </form>
+  </section>
+
+<section id="section-app" hidden><nav class="admin-nav" aria-label="Administración"><a href="/admin.html">Resumen</a><a aria-current="page" href="/admin-aliados.html">Aprobar aliados</a><a href="/admin-pacientes.html">Base de pacientes</a><a href="/admin-ficha.html">Crear ficha y QR</a></nav><section class="finder" aria-labelledby="allies-title"><h1 id="allies-title">Solicitudes de aliados</h1><p>Revisa cada credencial antes de aprobar. La aprobación registra la incorporación y no concede acceso a pacientes.</p><p><a href="https://sistemas.sacs.gob.ve/consultas/prfsnal_salud" target="_blank" rel="noopener noreferrer">Consulta oficial SACS</a> · <a href="https://www.sudeaseg.gob.ve/sujetos-regulados/" target="_blank" rel="noopener noreferrer">Registro SUDEASEG</a> · <a href="/aliados.html">Portal de aliados</a></p><form id="allies-filter" class="find-row"><select id="allies-state" aria-label="Estado de solicitudes"><option value="pending">Pendientes</option><option value="requires_info">Requieren información</option><option value="approved">Aprobadas</option><option value="rejected">Rechazadas</option><option value="suspended">Suspendidas</option><option value="">Todas</option></select><button class="btn btn-p">Actualizar</button></form><p id="allies-status" role="status"></p><div id="allies-list"></div><div class="find-row"><button type="button" class="btn btn-o btn-sm" id="allies-prev">Anterior</button><button type="button" class="btn btn-o btn-sm" id="allies-next">Siguiente</button></div></section>
+
+</section></div><div class="toast" id="msg" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
+<script src="/assets/admin-common.js"></script>
+<script src="/assets/admin-allies.js"></script>
+</body></html>
