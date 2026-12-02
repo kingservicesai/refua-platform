@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#005b60">
+<title>REFUA · Base de pacientes</title>
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="brand">
+    <img src="/assets/logo-icon.png" width="207" height="220" alt="">
+    <img src="/assets/logo-wordmark.png" width="420" height="87" alt="REFUA">
+    <span class="badge">Panel de administración</span>
+  </div>
+  <div class="session" id="session-bar" hidden>
+    <span id="user-email"></span>
+    <button class="btn btn-o btn-sm" type="button" onclick="logout()">Cerrar sesión</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+
+  <!-- ACCESO -->
+  <section id="section-login" class="login">
+    <img class="logo" src="/assets/logo-icon.png" width="207" height="220" alt="REFUA">
+    <h1>Acceso de administradores</h1>
+    <p class="lead">Solo personal autorizado de REFUA.</p>
+    <form id="login-form" onsubmit="event.preventDefault();login()">
+      <p class="err" id="login-error" hidden></p>
+      <div class="f">
+        <label for="login-email">Correo electrónico</label>
+        <input type="email" id="login-email" placeholder="admin@refua.com.ve" autocomplete="username" required>
+      </div>
+      <div class="f">
+        <label for="login-pass">Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-p" id="btn-login" type="submit">Iniciar sesión</button>
+    </form>
+  </section>
+
+<section id="section-app" hidden><nav class="admin-nav" aria-label="Administración"><a href="/admin.html">Resumen</a><a href="/admin-aliados.html">Aprobar aliados</a><a aria-current="page" href="/admin-pacientes.html">Base de pacientes</a><a href="/admin-ficha.html">Crear ficha y QR</a></nav>    <section class="finder" aria-labelledby="records-title">
+      <h1 id="records-title">Fichas médicas</h1>
+      <p>Busca, revisa y administra las fichas registradas. La información clínica completa se muestra al abrir una ficha.</p>
+      <form class="find-row" id="records-search">
+        <input id="records-query" aria-label="Buscar por nombre, cédula o código" placeholder="Nombre, cédula o código" maxlength="80">
+        <select id="records-state" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="activo">Activas</option><option value="inactivo">Inactivas</option><option value="bloqueado">Bloqueadas</option></select>
+        <button class="btn btn-p" type="submit">Buscar</button>
+      </form>
+      <p id="records-status" role="status" aria-live="polite"></p>
+      <div class="records-scroll"><table class="records-table"><caption class="sr-only">Listado de fichas médicas</caption><thead><tr><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead><tbody id="records-body"></tbody></table></div>
+      <div class="find-row"><button class="btn btn-o btn-sm" id="records-prev" type="button" disabled>Anterior</button><span id="records-page"></span><button class="btn btn-o btn-sm" id="records-next" type="button" disabled>Siguiente</button></div>
+    </section>
+
+<section id="patient-detail" class="finder patient-detail" hidden aria-labelledby="detail-title"><h2 id="detail-title">Ficha de emergencia</h2><div id="detail-body"></div><div class="qr-actions"><button id="detail-edit" class="btn btn-p" type="button">Editar esta ficha</button><button id="detail-close" class="btn btn-o" type="button">Cerrar ficha</button></div></section></section></div><div class="toast" id="msg" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
+<script src="/assets/admin-common.js"></script>
+<script src="/assets/admin-records.js"></script>
+</body></html>
