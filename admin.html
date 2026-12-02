@@ -169,6 +169,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--t500);outline:3px sol
 
   <!-- PANEL -->
   <section id="section-app" hidden>
+<section class="finder" aria-labelledby="allies-title"><h1 id="allies-title">Solicitudes de aliados</h1><p>Revisa cada credencial antes de aprobar. La aprobación registra la incorporación y no concede acceso a pacientes.</p><p><a href="https://sistemas.sacs.gob.ve/consultas/prfsnal_salud" target="_blank" rel="noopener noreferrer">Consulta oficial SACS</a> · <a href="https://www.sudeaseg.gob.ve/sujetos-regulados/" target="_blank" rel="noopener noreferrer">Registro SUDEASEG</a> · <a href="/aliados.html">Portal de aliados</a></p><form id="allies-filter" class="find-row"><select id="allies-state" aria-label="Estado de solicitudes"><option value="pending">Pendientes</option><option value="requires_info">Requieren información</option><option value="approved">Aprobadas</option><option value="rejected">Rechazadas</option><option value="suspended">Suspendidas</option><option value="">Todas</option></select><button class="btn btn-p">Actualizar</button></form><p id="allies-status" role="status"></p><div id="allies-list"></div><div class="find-row"><button type="button" class="btn btn-o btn-sm" id="allies-prev">Anterior</button><button type="button" class="btn btn-o btn-sm" id="allies-next">Siguiente</button></div></section>
+
     <section class="finder" aria-labelledby="records-title">
       <h1 id="records-title">Fichas médicas</h1>
       <p>Busca, revisa y administra las fichas registradas. La información clínica completa se muestra al abrir una ficha.</p>
@@ -378,6 +380,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--t500);outline:3px sol
         $('session-bar').hidden = false;
         if (email) $('user-email').textContent = email;
         cargarListado();
+        cargarAliados();
     }
 
     // Si ya hay sesión iniciada, no pedir login de nuevo al recargar
@@ -709,5 +712,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--t500);outline:3px sol
 </script>
 
 <script src="/assets/admin-records.js"></script>
+<script src="/assets/admin-allies.js"></script>
 </body>
 </html>
