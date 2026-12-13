@@ -44,6 +44,12 @@
         const b = $('linkbox');
         b.hidden = true;
         b.textContent = '';
+        const nfc = $('nfcbox');
+        if (nfc) {
+            nfc.hidden = true;
+            nfc.replaceChildren();
+            $('nfc-empty').hidden = false;
+        }
     }
 
     function mostrarEnlace(id, estado) {
@@ -76,9 +82,14 @@
         open.textContent = 'Abrir ficha';
         row.appendChild(copy); row.appendChild(open);
         b.appendChild(row);
-        cerrarNfc = renderFichaNfc(b, url, estado);
-        renderFichaQr(b, id, estado);
         b.hidden = false;
+        const nfc = $('nfcbox');
+        if (nfc && typeof renderFichaNfc === 'function') {
+            cerrarNfc = renderFichaNfc(nfc, url, estado);
+            nfc.hidden = false;
+            $('nfc-empty').hidden = true;
+        }
+        renderFichaQr(b, id, estado);
     }
 
     function pintarConsentimiento() {
