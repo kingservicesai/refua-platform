@@ -4,6 +4,7 @@
     let fichaExiste = false;
     let formDirty = false;
     let loadSequence = 0;
+    let cerrarNfc;
 
     function val0(k) { return $(k).value.trim(); }
 
@@ -38,12 +39,15 @@
     }
 
     function ocultarEnlace() {
+        cerrarNfc?.();
+        cerrarNfc = undefined;
         const b = $('linkbox');
         b.hidden = true;
         b.textContent = '';
     }
 
     function mostrarEnlace(id, estado) {
+        ocultarEnlace();
         const url = fichaUrl(id);
         const b = $('linkbox');
         b.textContent = '';
@@ -72,6 +76,7 @@
         open.textContent = 'Abrir ficha';
         row.appendChild(copy); row.appendChild(open);
         b.appendChild(row);
+        cerrarNfc = renderFichaNfc(b, url, estado);
         renderFichaQr(b, id, estado);
         b.hidden = false;
     }
@@ -100,22 +105,23 @@
     }
 
     function descargarCsv(codes, etiqueta) {
-        const base = 'https://refua.com.ve/?id=';
-        const lineas = ['numero,codigo,url'].concat(codes.map((c, i) => (i + 1) + ',' + c + ',' + base + c));
+        const lineas = ['numero,codigo,url'].concat(codes.map((c, i) =>
+            [i + 1, c, fichaUrl(c)].join(',')
+        ));
         const blob = new Blob(['\ufeff' + lineas.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'refua-lote-' + etiqueta + '-' + new Date().toISOString().slice(0, 10) + '.csv';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        const descarga = $('lote-descarga');
+        if (descarga.hasAttribute('href')) URL.revokeObjectURL(descarga.href);
+        descarga.href = URL.createObjectURL(blob);
+        descarga.download = 'refua-lote-' + etiqueta + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+        descarga.hidden = false;
+        descarga.click();
     }
 
     async function generarLote() {
-        const n = parseInt($('lote_n').value, 10);
-        if (!(n >= 1 && n <= 5000)) return mostrarMensaje('La cantidad debe estar entre 1 y 5000.', 'error');
+        const n = Number($('lote_n').value);
+        if (!Number.isInteger(n) || n < 1 || n > 5000) return mostrarMensaje('La cantidad debe ser un número entero entre 1 y 5000.', 'error');
         const etiqueta = $('lote_tag').value.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'lote';
+        const tipo = $('lote_tipo').value || null;
         if (!confirm('Se crearán ' + n + ' códigos nuevos como «inactivo» en la base de datos. ¿Continuar?')) return;
 
         const btn = $('btn-lote');
@@ -127,18 +133,24 @@
             const codes = Array.from(unicos);
             for (let i = 0; i < codes.length; i += 500) {
                 const trozo = codes.slice(i, i + 500);
-                const { error } = await _supabase.from('pacientes').insert(trozo.map(c => ({ id_codigo: c, estado: 'inactivo' })));
+                const { error } = await _supabase.from('pacientes').insert(trozo.map(id_codigo => ({
+                    id_codigo, estado: 'inactivo', dispositivo_tipo: tipo,
+                })));
                 if (error) throw new Error(error.message);
                 guardados.push(...trozo);
             }
             descargarCsv(codes, etiqueta);
-            $('lote-info').textContent = n + ' códigos creados como inactivos y archivo descargado. Guárdalo en un lugar seguro.';
-            mostrarMensaje('✅ Lote de ' + n + ' códigos creado.', 'success');
+            $('lote-info').textContent = n + ' códigos inactivos. Si Safari no abre la descarga, pulsa «Volver a descargar el CSV».';
+            mostrarMensaje('Lote de ' + n + ' códigos creado.', 'success');
         } catch (e) {
-            if (guardados.length) descargarCsv(guardados, etiqueta + '-parcial');
-            mostrarMensaje('No se pudo completar el lote: ' + e.message + (guardados.length ? ' Se guardaron y descargaron ' + guardados.length + ' códigos.' : ''), 'error');
+            if (guardados.length) {
+                descargarCsv(guardados, etiqueta + '-parcial');
+                $('lote-info').textContent = 'Lote parcial: ' + guardados.length + ' códigos guardados de ' + n + '. El CSV contiene únicamente los IDs guardados.';
+            }
+            mostrarMensaje('No se pudo completar el lote: ' + e.message, 'error');
+        } finally {
+            btn.disabled = false; btn.textContent = 'Generar lote y descargar CSV';
         }
-        btn.disabled = false; btn.textContent = 'Generar lote y descargar CSV';
     }
 
     async function generarCodigo() {

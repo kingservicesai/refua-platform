@@ -57,10 +57,51 @@
 
     <div class="link" id="linkbox" hidden></div>
 
+    <template id="nfc-template">
+      <section class="nfc-tools">
+        <h3>Programar NFC</h3>
+        <p class="hint" data-nfc-instructions hidden></p>
+        <div class="nfc-android" data-nfc-android hidden>
+          <div class="row">
+            <button class="btn btn-o btn-sm" type="button" data-nfc-read>Leer chip</button>
+            <button class="btn btn-p btn-sm" type="button" data-nfc-write>Grabar NFC</button>
+            <button class="btn btn-o btn-sm" type="button" data-nfc-cancel hidden>Cancelar</button>
+          </div>
+          <label class="nfc-overwrite"><input type="checkbox" data-nfc-overwrite> Permitir reemplazar el contenido de un chip ya grabado</label>
+          <p class="hint">Acerca únicamente la pulsera o sticker que estás preparando. Después de grabar, sepáralo del teléfono y pulsa «Leer chip» para verificar.</p>
+        </div>
+        <div data-nfc-iphone hidden>
+          <div class="row">
+            <a class="btn btn-p btn-sm" data-nfc-shortcut>Grabar NFC en iPhone</a>
+          </div>
+          <details class="nfc-setup">
+            <summary>Configurar iPhone por primera vez</summary>
+            <ol>
+              <li>Instala <a href="https://apps.apple.com/app/id1249686798" target="_blank" rel="noopener noreferrer">NFC.cool Tools</a>.</li>
+              <li>Abre Atajos y crea un atajo llamado <strong>Grabar NFC REFUA</strong>.</li>
+              <li>Añade la acción <strong>Write NFC</strong> de NFC.cool Tools. Usa <strong>Entrada del atajo</strong> como contenido de tipo URL.</li>
+            </ol>
+            <p class="hint">Vuelve a esta ficha y pulsa «Grabar NFC en iPhone». NFC.cool abre la pantalla de escritura con el enlace cargado. Confirma y acerca el iPhone al chip.</p>
+            <p class="hint">También puedes usar «Copiar enlace» y pegarlo en la función de escritura de una app NFC.</p>
+          </details>
+        </div>
+        <div data-nfc-manual hidden>
+          <p class="hint">Puedes copiar el enlace y grabarlo con una app NFC en tu teléfono.</p>
+        </div>
+        <div class="nfc-verify">
+          <label>Verificar con el enlace leído del chip
+            <input type="url" placeholder="Pega el enlace leído" data-nfc-paste autocomplete="off" spellcheck="false" enterkeyhint="done">
+          </label>
+          <button class="btn btn-o btn-sm" type="button" data-nfc-verify>Comparar enlace</button>
+        </div>
+        <p class="nfc-status" role="status" data-nfc-status hidden></p>
+      </section>
+    </template>
+
     <details class="panel lote" id="lote">
       <summary><b>+</b><h2>Lote para fábrica (CSV)</h2></summary>
       <div class="body">
-        <p class="hint" style="margin:0 0 14px">Genera códigos aleatorios para fabricar pulseras y stickers. Se guardan en la base de datos como «inactivo» (no muestran nada hasta que los actives) y se descarga un archivo CSV con el código y el enlace de cada uno, para enviarlo a la fábrica.</p>
+        <p class="hint">Crea un lote para cada proveedor y tipo de dispositivo. El CSV incluye un código y una URL por unidad, listos para grabar. Los IDs quedan inactivos hasta que vincules y actives las fichas.</p>
         <div class="g2">
           <div class="f">
             <label for="lote_n">Cantidad (1 a 5000)</label>
@@ -70,8 +111,18 @@
             <label for="lote_tag">Nombre del lote</label>
             <input type="text" id="lote_tag" maxlength="30" placeholder="Ej: stickers-casco-01" autocomplete="off">
           </div>
+          <div class="f">
+            <label for="lote_tipo">Tipo de dispositivo del lote</label>
+            <select id="lote_tipo">
+              <option value="">Sin clasificar</option>
+              <option value="pulsera">Pulsera</option>
+              <option value="sticker">Sticker</option>
+              <option value="tarjeta">Tarjeta</option>
+            </select>
+          </div>
         </div>
         <button class="btn btn-p" type="button" id="btn-lote" onclick="generarLote()">Generar lote y descargar CSV</button>
+        <a class="btn btn-o btn-sm" id="lote-descarga" hidden>Volver a descargar el CSV</a>
         <p class="hint" id="lote-info">Guarda el archivo en un lugar seguro y envíalo solo a la fábrica, con un acuerdo de confidencialidad: quien tenga la lista conoce los enlaces de ese lote.</p>
       </div>
     </details>
@@ -221,5 +272,6 @@
 <script src="/assets/admin-common.js"></script>
 <script src="/assets/vendor/qrcode.js"></script>
 <script src="/assets/admin-qr.js"></script>
+<script src="/assets/admin-nfc.js"></script>
 <script src="/assets/admin-form.js"></script>
 </body></html>
