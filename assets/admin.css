@@ -122,3 +122,29 @@ input:focus,select:focus,textarea:focus{border-color:var(--t500);outline:3px sol
 .records-scroll{overflow-x:auto;margin:20px 0}.records-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}.records-table th,.records-table td{padding:12px 8px;border-bottom:1px solid var(--line)}.records-table th{color:var(--mute)}.records-table td:last-child{display:flex;gap:8px;flex-wrap:wrap}.records-table .danger{color:#a21c14}.records-table code{white-space:nowrap}#records-state{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;max-width:100%}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 .admin-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}.admin-nav a{padding:10px 14px;border-radius:9px;text-decoration:none;color:var(--t900);background:white;border:1px solid var(--line)}.admin-nav a[aria-current]{background:var(--t900);color:white}.admin-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}.admin-cards a{display:block;padding:24px;background:white;border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink)}.admin-cards h2{color:var(--t700)}.qr-preview{width:240px;max-width:100%;height:auto;border:1px solid var(--line);margin:16px 0;image-rendering:pixelated}.qr-actions{display:flex;flex-wrap:wrap;gap:10px}.patient-detail{margin-top:24px}.patient-detail dl{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:12px}.patient-detail dt{font-weight:700}.patient-detail dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.btn{text-decoration:none}#allies-state{font:inherit;max-width:100%;padding:10px}#allies-list select,#allies-list input,#allies-list textarea{display:block;width:100%;font:inherit;padding:10px;margin:8px 0}#allies-list label{display:block;margin:12px 0}.qr-note{font-size:14px;color:var(--mute)}
+
+.metrics-filters{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end}
+.metrics-filters label{margin:0}
+.metrics-filters input,.metrics-filters select{display:block;margin-top:5px}
+.metrics-filters .btn{min-height:47px}
+.metrics-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:0 0 12px}
+.metrics-cards>div{padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.metrics-cards dt{font-size:13px;color:var(--mute);font-weight:700}
+.metrics-cards dd{margin:4px 0 0;font-size:28px;font-weight:750;color:var(--t900);font-variant-numeric:tabular-nums}
+.metrics-section{margin-top:16px}
+.metrics-section .body{padding-bottom:16px}
+.metrics-chart-scroll{overflow-x:auto}
+.metrics-chart{display:grid;grid-template-columns:repeat(var(--days),minmax(12px,1fr));gap:3px;list-style:none;padding:0 0 32px;margin:12px 0 8px}
+.metrics-chart li{height:120px;display:flex;align-items:flex-end;position:relative;border-bottom:1px solid var(--line)}
+.metrics-bar{display:block;width:100%;background:var(--t700);border-radius:4px 4px 0 0}
+.metrics-axis{position:absolute;top:100%;padding-top:6px;left:0;white-space:nowrap;font-size:11px;color:var(--mute)}
+.metrics-chart li:last-child .metrics-axis{left:auto;right:0}
+.metrics-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+.metrics-table th,.metrics-table td{padding:10px 8px;border-bottom:1px solid var(--line)}
+.metrics-table th{color:var(--mute)}
+.metrics-table td:first-child{font-family:ui-monospace,monospace;overflow-wrap:anywhere;min-width:90px}
+.metrics-pagination{display:flex;gap:10px}
+@media(max-width:640px){
+  .metrics-filters{grid-template-columns:1fr 1fr}
+  .metrics-cards{grid-template-columns:1fr 1fr}
+}
