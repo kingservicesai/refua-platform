@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#005b60">
+<title>REFUA · Estadísticas</title>
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body>
+<div class="top"><div class="in">
+  <div class="brand">
+    <img src="/assets/logo-icon.png" width="207" height="220" alt="">
+    <img src="/assets/logo-wordmark.png" width="420" height="87" alt="REFUA">
+    <span class="badge">Panel de administración</span>
+  </div>
+  <div class="session" id="session-bar" hidden>
+    <span id="user-email"></span>
+    <button class="btn btn-o btn-sm" type="button" onclick="logout()">Cerrar sesión</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+
+  <!-- ACCESO -->
+  <section id="section-login" class="login">
+    <img class="logo" src="/assets/logo-icon.png" width="207" height="220" alt="REFUA">
+    <h1>Acceso de administradores</h1>
+    <p class="lead">Solo personal autorizado de REFUA.</p>
+    <form id="login-form" onsubmit="event.preventDefault();login()">
+      <p class="err" id="login-error" hidden></p>
+      <div class="f">
+        <label for="login-email">Correo electrónico</label>
+        <input type="email" id="login-email" placeholder="admin@refua.com.ve" autocomplete="username" required>
+      </div>
+      <div class="f">
+        <label for="login-pass">Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-p" id="btn-login" type="submit">Iniciar sesión</button>
+    </form>
+  </section>
+
+<section id="section-app" hidden>
+  <nav class="admin-nav" aria-label="Administración">
+    <a href="/admin.html">Resumen</a>
+    <a href="/admin-aliados.html">Aprobar aliados</a>
+    <a href="/admin-pacientes.html">Base de pacientes</a>
+    <a href="/admin-ficha.html">Crear ficha y QR</a>
+    <a href="/admin-estadisticas.html" aria-current="page">Estadísticas</a>
+  </nav>
+  <section class="finder" aria-labelledby="metrics-title">
+    <h1 id="metrics-title">Estadísticas de REFUA</h1>
+    <p>Actividad registrada al abrir la ficha de emergencia, desde que se activó la medición.</p>
+    <form class="metrics-filters" id="metrics-filter">
+      <label>Período
+        <select id="metrics-period">
+          <option value="7">Últimos 7 días</option>
+          <option value="30" selected>Últimos 30 días</option>
+          <option value="90">Últimos 90 días</option>
+        </select>
+      </label>
+      <label>Dispositivo
+        <select id="metrics-type">
+          <option value="">Todos</option>
+          <option value="pulsera">Pulsera</option>
+          <option value="sticker">Sticker</option>
+          <option value="tarjeta">Tarjeta</option>
+          <option value="sin_clasificar">Sin clasificar</option>
+        </select>
+      </label>
+      <label>Código de ID
+        <input id="metrics-code" maxlength="40" pattern="[A-Za-z0-9_\-]+" placeholder="Todos los IDs" autocomplete="off" spellcheck="false">
+      </label>
+      <button class="btn btn-p" type="submit">Consultar</button>
+    </form>
+  </section>
+  <p id="metrics-status" role="status"></p>
+  <div id="metrics-results" hidden>
+    <dl class="metrics-cards">
+      <div><dt>Titulares activos hoy</dt><dd id="active-holders"></dd></div>
+      <div><dt>IDs activos hoy</dt><dd id="active-ids"></dd></div>
+      <div><dt>Aperturas de fichas</dt><dd id="openings"></dd></div>
+      <div><dt>IDs consultados</dt><dd id="opened-ids"></dd></div>
+      <div><dt>Toques en «Llamar»</dt><dd id="contact-taps"></dd></div>
+    </dl>
+    <p class="hint" id="metrics-document-note" hidden></p>
+    <section class="panel metrics-section" aria-labelledby="metrics-chart-title">
+      <header><h2 id="metrics-chart-title">Aperturas por día</h2></header>
+      <div class="body">
+        <p class="hint">Hora de Venezuela</p>
+        <p id="metrics-chart-empty" hidden>No hay aperturas en este período.</p>
+        <div class="metrics-chart-scroll" id="metrics-chart-scroll" hidden>
+          <ol class="metrics-chart" id="metrics-chart"></ol>
+        </div>
+      </div>
+    </section>
+    <section class="panel metrics-section" aria-labelledby="metrics-devices-title">
+      <header><h2 id="metrics-devices-title">Actividad por ID</h2></header>
+      <div class="body">
+        <p id="metrics-device-count" class="hint"></p>
+        <div class="records-scroll" id="metrics-table-wrap">
+          <table class="metrics-table">
+            <thead><tr><th scope="col">ID</th><th scope="col">Dispositivo</th><th scope="col">Estado actual</th><th scope="col">Aperturas</th><th scope="col">Toques en «Llamar»</th><th scope="col">Última apertura del período</th></tr></thead>
+            <tbody id="metrics-devices"></tbody>
+          </table>
+        </div>
+        <div class="metrics-pagination" id="metrics-pagination" hidden>
+          <button class="btn btn-o btn-sm" id="metrics-prev" type="button">Anterior</button>
+          <button class="btn btn-o btn-sm" id="metrics-next" type="button">Siguiente</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+</div>
+<div class="toast" id="msg" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
+<script src="/assets/admin-common.js"></script>
+<script src="/assets/admin-metrics.js"></script>
+</body>
+</html>

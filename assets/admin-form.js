@@ -202,6 +202,7 @@
             $('estado').value = data.estado || 'inactivo';
             if (!data.nombre_completo && (data.estado || 'inactivo') === 'inactivo') $('estado').value = 'activo'; // código precargado de un lote
             $('cliente_tipo').value = data.cliente_tipo || 'publico';
+            $('dispositivo_tipo').value = data.dispositivo_tipo || '';
             $('nombre_completo').value = data.nombre_completo || '';
             $('cedula').value = data.cedula || '';
             $('grupo_sanguineo').value = data.grupo_sanguineo || '';
@@ -255,6 +256,7 @@
             id_codigo: id,
             estado: val('estado'),
             cliente_tipo: val('cliente_tipo'),
+            dispositivo_tipo: val('dispositivo_tipo') || null,
             nombre_completo: val('nombre_completo'),
             cedula: val('cedula'),
             grupo_sanguineo: val('grupo_sanguineo'),

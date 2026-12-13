@@ -44,7 +44,7 @@
     </form>
   </section>
 
-<section id="section-app" hidden><nav class="admin-nav" aria-label="Administración"><a href="/admin.html">Resumen</a><a href="/admin-aliados.html">Aprobar aliados</a><a href="/admin-pacientes.html">Base de pacientes</a><a aria-current="page" href="/admin-ficha.html">Crear ficha y QR</a></nav>    <div class="finder">
+<section id="section-app" hidden><nav class="admin-nav" aria-label="Administración"><a href="/admin.html">Resumen</a><a href="/admin-aliados.html">Aprobar aliados</a><a href="/admin-pacientes.html">Base de pacientes</a><a aria-current="page" href="/admin-ficha.html">Crear ficha y QR</a><a href="/admin-estadisticas.html">Estadísticas</a></nav>    <div class="finder">
       <h1>Ficha del paciente</h1>
       <p>Escribe el código del sticker o pulsera. Si ya existe se carga para editarlo; si no, se crea una ficha nueva. Para fichas reales usa «Generar código»: crea un código aleatorio que nadie puede adivinar.</p>
       <div class="find-row">
@@ -96,6 +96,15 @@
               <option value="publico">Público general</option>
               <option value="aseguradora">Aseguradora</option>
               <option value="gobierno">Gobierno / ente público</option>
+            </select>
+          </div>
+          <div class="f">
+            <label for="dispositivo_tipo">Tipo de dispositivo</label>
+            <select id="dispositivo_tipo">
+              <option value="">Sin clasificar</option>
+              <option value="pulsera">Pulsera</option>
+              <option value="sticker">Sticker</option>
+              <option value="tarjeta">Tarjeta</option>
             </select>
           </div>
         </div>
