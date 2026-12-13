@@ -8,7 +8,7 @@
 <title>REFUA · Crear o editar ficha</title>
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/admin.css">
+<link rel="stylesheet" href="/assets/admin.css?v=nfc-visible">
 </head>
 <body>
 <div class="top"><div class="in">
@@ -55,11 +55,18 @@
       <span class="chip" id="modo">Sin código cargado</span>
     </div>
 
+    <section class="panel" id="programar-nfc" aria-labelledby="nfc-title">
+      <header><h2 id="nfc-title">Programar NFC</h2></header>
+      <div class="body nfc-body">
+        <p class="hint" id="nfc-empty">Escribe el código del dispositivo y pulsa «Cargar / Buscar». Si es una ficha nueva, guárdala para habilitar la grabación.</p>
+        <div id="nfcbox" hidden></div>
+      </div>
+    </section>
+
     <div class="link" id="linkbox" hidden></div>
 
     <template id="nfc-template">
-      <section class="nfc-tools">
-        <h3>Programar NFC</h3>
+      <div class="nfc-tools">
         <p class="hint" data-nfc-instructions hidden></p>
         <div class="nfc-android" data-nfc-android hidden>
           <div class="row">
@@ -82,11 +89,8 @@
               <li>Añade la acción <strong>Write NFC</strong> de NFC.cool Tools. Usa <strong>Entrada del atajo</strong> como contenido de tipo URL.</li>
             </ol>
             <p class="hint">Vuelve a esta ficha y pulsa «Grabar NFC en iPhone». NFC.cool abre la pantalla de escritura con el enlace cargado. Confirma y acerca el iPhone al chip.</p>
-            <p class="hint">También puedes usar «Copiar enlace» y pegarlo en la función de escritura de una app NFC.</p>
           </details>
-        </div>
-        <div data-nfc-manual hidden>
-          <p class="hint">Puedes copiar el enlace y grabarlo con una app NFC en tu teléfono.</p>
+          <p class="hint">También puedes usar «Copiar enlace» y pegarlo en la función de escritura de una app NFC.</p>
         </div>
         <div class="nfc-verify">
           <label>Verificar con el enlace leído del chip
@@ -95,7 +99,7 @@
           <button class="btn btn-o btn-sm" type="button" data-nfc-verify>Comparar enlace</button>
         </div>
         <p class="nfc-status" role="status" data-nfc-status hidden></p>
-      </section>
+      </div>
     </template>
 
     <details class="panel lote" id="lote">
@@ -272,6 +276,6 @@
 <script src="/assets/admin-common.js"></script>
 <script src="/assets/vendor/qrcode.js"></script>
 <script src="/assets/admin-qr.js"></script>
-<script src="/assets/admin-nfc.js"></script>
-<script src="/assets/admin-form.js"></script>
+<script src="/assets/admin-nfc.js?v=nfc-visible"></script>
+<script src="/assets/admin-form.js?v=nfc-visible"></script>
 </body></html>

@@ -112,11 +112,8 @@ function renderFichaNfc(container, goal, state) {
     };
 
     const supportsNfc = window.isSecureContext && typeof window.NDEFReader === 'function';
-    const onAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     item('android').hidden = !supportsNfc || !saved;
-    item('iphone').hidden = !onAppleMobile || !saved;
-    item('manual').hidden = supportsNfc || onAppleMobile || !saved;
+    item('iphone').hidden = supportsNfc || !saved;
     instructions.hidden = saved;
     instructions.textContent = 'Guarda la ficha antes de grabar el dispositivo.';
     shortcut.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent('Grabar NFC REFUA') +

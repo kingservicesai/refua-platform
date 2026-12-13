@@ -149,7 +149,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--t500);outline:3px sol
   .metrics-cards{grid-template-columns:1fr 1fr}
 }
 
-.nfc-tools{margin:16px 0 20px;padding:14px;border:1px solid var(--m200);border-radius:12px;background:#fff}
+.panel .nfc-body{padding-bottom:16px}
+.nfc-tools a.btn{display:inline-block}
 .nfc-tools p{margin:6px 0}
 .nfc-tools .row{margin-top:8px}
 .nfc-overwrite{display:flex;align-items:center;gap:8px;margin-top:12px}
