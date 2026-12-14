@@ -166,3 +166,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--t500);outline:3px sol
 .nfc-status[data-tone="error"]{color:var(--red);background:var(--redbg)}
 .nfc-status[data-tone="success"]{color:var(--ok);background:var(--okbg)}
 #lote-descarga{display:inline-block;margin-bottom:8px}
+
+.device-row,.device-actions{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin:12px 0}
+.device-row{align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.device-row>span{flex:1 1 220px;overflow-wrap:anywhere;font-size:14px}
+.device-row [aria-pressed="true"]{border-color:var(--t700);background:var(--m100)}
+.device-actions label{margin:0;min-width:190px}
+.device-actions a{display:inline-block}
+.metrics-audit{margin:16px 0}
+.metrics-audit label{display:block}
+.metrics-audit .metrics-filters{align-items:end}

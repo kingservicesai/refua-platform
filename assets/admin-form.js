@@ -38,7 +38,7 @@
         m.className = 'chip' + (clase ? ' ' + clase : '');
     }
 
-    function ocultarEnlace() {
+    function limpiarVistaEnlace() {
         cerrarNfc?.();
         cerrarNfc = undefined;
         const b = $('linkbox');
@@ -52,8 +52,13 @@
         }
     }
 
+    function ocultarEnlace() {
+        limpiarVistaEnlace();
+        window.refuaDevices?.hide();
+    }
+
     function mostrarEnlace(id, estado) {
-        ocultarEnlace();
+        limpiarVistaEnlace();
         const url = fichaUrl(id);
         const b = $('linkbox');
         b.textContent = '';
@@ -99,7 +104,7 @@
             $('consent_tipo').value = consentPrev.tipo || 'titular';
             const f = new Date(consentPrev.fecha).toLocaleDateString('es-VE');
             info.textContent = 'Consentimiento registrado el ' + f + ' (versión ' + (consentPrev.version || '?') + ')' +
-                (consentPrev.por ? ' por ' + consentPrev.por : '') + '. Para retirarlo, cambia el estado a «Bloqueado».';
+                (consentPrev.por ? ' por ' + consentPrev.por : '') + '. Para retirarlo, cambia el estado a «Bloqueada».';
         } else {
             ok.checked = false; ok.disabled = false; box.classList.remove('dis');
             info.textContent = 'Obligatorio para activar una ficha. Se guarda la fecha, la versión del texto y quién lo registró. Para retirar el consentimiento, cambia el estado a «Bloqueado».';
@@ -170,7 +175,7 @@
         ocultarEnlace();
         for (let i = 0; i < 5; i++) {
             const c = codigoAleatorio();
-            const { data, error } = await _supabase.from('pacientes').select('id_codigo').eq('id_codigo', c).maybeSingle();
+            const { data, error } = await _supabase.from('refua_devices').select('id_codigo').eq('id_codigo', c).maybeSingle();
             if (error) return mostrarMensaje('Error al generar: ' + error.message, 'error');
             if (!data) {
                 $('search-id').value = c;
@@ -185,6 +190,8 @@
         if (formDirty && !confirm('¿Descartar los cambios sin guardar?')) return;
         ++loadSequence; formDirty = false; fichaExiste = false; $('btn-save').disabled = false;
         $('patient-form').reset();
+        pintarAlergias();
+        pintarRevision();
         $('search-id').value = '';
         idCargado = null;
         consentPrev = null;
@@ -197,7 +204,7 @@
 
     async function buscarPaciente() {
         if (formDirty && !confirm('Hay cambios sin guardar. ¿Descartarlos para cargar otra ficha?')) return;
-        const id = idActual();
+        let id = idActual();
         if (!id) return mostrarMensaje('Ingresa un código ID.', 'error');
         if (!idValido(id)) return mostrarMensaje('El código solo puede tener letras, números, guion y guion bajo (máx. 40).', 'error');
         $('search-id').value = id;
@@ -206,18 +213,20 @@
         idCargado = null;
         $('btn-save').disabled = true;
 
-        const { data, error } = await _supabase
-            .from('pacientes')
-            .select('*')
-            .eq('id_codigo', id)
-            .maybeSingle();
-
+        const scan = id;
+        const lookup = await _supabase.from('refua_devices').select('ficha_codigo').eq('id_codigo', scan).maybeSingle();
+        if (sequence !== loadSequence) return;
+        if (lookup.error) {
+            $('btn-save').disabled = false;
+            return mostrarMensaje('Error al buscar el dispositivo: ' + lookup.error.message, 'error');
+        }
+        id = lookup.data?.ficha_codigo || scan;
+        const { data, error } = await _supabase.from('pacientes').select('*').eq('id_codigo', id).maybeSingle();
         if (sequence !== loadSequence) return;
         $('btn-save').disabled = false;
-        if (error) {
-            return mostrarMensaje('Error al buscar: ' + error.message, 'error');
-        }
+        if (error) return mostrarMensaje('Error al buscar: ' + error.message, 'error');
 
+        $('search-id').value = id;
         idCargado = id;
         fichaExiste = !!data;
         formDirty = false;
@@ -229,7 +238,10 @@
             $('nombre_completo').value = data.nombre_completo || '';
             $('cedula').value = data.cedula || '';
             $('grupo_sanguineo').value = data.grupo_sanguineo || '';
+            $('alergias_estado').value = data.alergias_estado || '';
             $('alergias').value = data.alergias || '';
+            pintarAlergias();
+            pintarRevision(data);
             $('patologias').value = data.patologias || '';
             $('medicacion').value = data.medicacion || '';
             $('contacto_1_nombre').value = data.contacto_1_nombre || '';
@@ -242,8 +254,11 @@
             setModo('Editando ' + id, 'edit');
             mostrarMensaje('Ficha cargada con éxito.', 'success');
             mostrarEnlace(id, data.estado || 'inactivo');
+            window.refuaDevices?.show(id, data.estado, scan);
         } else {
             $('patient-form').reset();
+            pintarAlergias();
+            pintarRevision();
             $('estado').value = 'activo'; // código nuevo: listo para activar
             pintarEstado();
             consentPrev = null;
@@ -252,6 +267,23 @@
             mostrarMensaje('Código nuevo. Llena el formulario para registrarlo.', 'success');
             mostrarEnlace(id, 'sin guardar');
         }
+    }
+
+    function pintarAlergias() {
+        $('alergias').disabled = ['ninguna_conocida', 'desconocidas'].includes($('alergias_estado').value);
+        $('alergias').required = $('alergias_estado').value === 'declaradas';
+    }
+
+    function pintarRevision(data) {
+        const sources = { titular: 'Titular', cuidador: 'Cuidador o familiar', profesional: 'Profesional de salud' };
+        $('revision_confirmar').checked = false;
+        $('revision_fuente').value = data?.revision_fuente || '';
+        $('revision_fuente').disabled = true;
+        $('revision_fuente').required = false;
+        $('ficha-review-status').textContent = data?.revision_fecha
+            ? 'Revisión registrada el ' + new Date(data.revision_fecha).toLocaleDateString('es-VE', { timeZone: 'America/Caracas' }) +
+                ' · ' + sources[data.revision_fuente] + '. Si cambian los datos, vuelve a confirmar la revisión.'
+            : 'Ficha pendiente de revisión. Confirma la fuente al guardar.';
     }
 
     async function guardarPaciente(e) {
@@ -274,6 +306,7 @@
             return mostrarMensaje('Para activar la ficha debes confirmar el consentimiento (sección 5).', 'error');
         }
 
+        const sequence = loadSequence;
         const val = k => $(k).value.trim();
         const payload = {
             id_codigo: id,
@@ -283,7 +316,8 @@
             nombre_completo: val('nombre_completo'),
             cedula: val('cedula'),
             grupo_sanguineo: val('grupo_sanguineo'),
-            alergias: val('alergias'),
+            alergias_estado: val('alergias_estado') || null,
+            alergias: $('alergias').disabled ? null : val('alergias'),
             patologias: val('patologias'),
             medicacion: val('medicacion'),
             contacto_1_nombre: val('contacto_1_nombre'),
@@ -292,9 +326,15 @@
             contacto_2_telefono: tel2
         };
 
+        if ($('revision_confirmar').checked) {
+            payload.revision_confirmar = true;
+            payload.revision_fuente = val('revision_fuente');
+        }
+
         // Consentimiento: solo se escribe cuando es nuevo (o cambia quién lo otorga)
         if (!consentPrev && $('consent_ok').checked) {
             const { data: ses } = await _supabase.auth.getSession();
+            if (loadSequence !== sequence) return;
             payload.consentimiento_fecha = new Date().toISOString();
             payload.consentimiento_version = CONSENT_VERSION;
             payload.consentimiento_tipo = val('consent_tipo');
@@ -308,6 +348,7 @@
         // .select() devuelve la fila guardada: si viene vacía, no se guardó nada
         const query = fichaExiste ? _supabase.from('pacientes').update(payload).eq('id_codigo', id) : _supabase.from('pacientes').insert(payload);
         const { data, error } = await query.select();
+        if (loadSequence !== sequence) return;
         btn.disabled = false; btn.textContent = '💾 Guardar ficha';
 
         if (error) {
@@ -319,11 +360,14 @@
             const r0 = data[0];
             consentPrev = r0.consentimiento_fecha ? { fecha: r0.consentimiento_fecha, version: r0.consentimiento_version, tipo: r0.consentimiento_tipo, por: r0.consentimiento_registrado_por } : null;
             pintarConsentimiento();
+            pintarRevision(r0);
+            $('alergias').value = r0.alergias || '';
             $('contacto_1_telefono').value = tel1;
             $('contacto_2_telefono').value = tel2;
             setModo('Editando ' + id, 'edit');
             mostrarMensaje('✅ Ficha guardada correctamente.', 'success');
-            mostrarEnlace(id, data[0].estado);
+            mostrarEnlace(id, r0.estado);
+            window.refuaDevices?.show(id, r0.estado);
             fichaExiste = true;
             formDirty = false;
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -333,9 +377,27 @@
 
 $('patient-form').addEventListener('input', () => { formDirty = true; });
 $('patient-form').addEventListener('change', () => { formDirty = true; });
-$('search-id').addEventListener('input', ocultarEnlace);
+$('alergias_estado').addEventListener('change', pintarAlergias);
+$('revision_confirmar').addEventListener('change', () => {
+    $('revision_fuente').disabled = !$('revision_confirmar').checked;
+    $('revision_fuente').required = $('revision_confirmar').checked;
+});
+$('search-id').addEventListener('input', () => {
+    ++loadSequence;
+    $('btn-save').disabled = false;
+    $('btn-save').textContent = '💾 Guardar ficha';
+    idCargado = null;
+    ocultarEnlace();
+});
 window.addEventListener('beforeunload', event => { if (formDirty) { event.preventDefault(); event.returnValue = ''; } });
 window.initAdminPage = async () => {
-    let code; try { code = sessionStorage.getItem('refua_admin_edit'); sessionStorage.removeItem('refua_admin_edit'); } catch {}
+    const params = new URLSearchParams(location.search);
+    let code = params.get('codigo')?.toUpperCase();
+    try {
+        const fromList = sessionStorage.getItem('refua_admin_edit');
+        sessionStorage.removeItem('refua_admin_edit');
+        if (!code) code = fromList;
+        if (params.has('codigo')) history.replaceState(null, '', location.pathname);
+    } catch {}
     if (code && idValido(code)) { $('search-id').value = code; await buscarPaciente(); }
 };

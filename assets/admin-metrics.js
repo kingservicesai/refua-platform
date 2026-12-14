@@ -84,6 +84,10 @@
       $('openings').textContent = numbers.format(data.openings);
       $('opened-ids').textContent = numbers.format(data.opened_ids);
       $('contact-taps').textContent = numbers.format(data.contact_taps);
+      $('practice-openings').textContent = numbers.format(data.practice_openings);
+      $('practice-contact-taps').textContent = numbers.format(data.practice_contact_taps);
+      $('metrics-incidents').textContent = numbers.format(data.incidents);
+      $('metrics-confirmed-contacts').textContent = numbers.format(data.confirmed_contacts);
       const note = $('metrics-document-note');
       note.hidden = !data.active_without_document;
       note.textContent = 'IDs activos sin documento registrado: ' + numbers.format(data.active_without_document) +
@@ -115,5 +119,6 @@
   });
   $('metrics-prev').addEventListener('click', () => { page--; load(); });
   $('metrics-next').addEventListener('click', () => { page++; load(); });
-  window.initAdminPage = applyFilters;
+  document.addEventListener('refua:incident-recorded', load);
+  window.initAdminPage = () => Promise.all([applyFilters(), window.loadRefuaActivity?.()]);
 })();

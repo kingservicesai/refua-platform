@@ -8,7 +8,7 @@
 <title>REFUA · Estadísticas</title>
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/admin.css">
+<link rel="stylesheet" href="/assets/admin.css?v=fichas-2">
 </head>
 <body>
 <div class="top"><div class="in">
@@ -88,6 +88,18 @@
       <div><dt>Toques en «Llamar»</dt><dd id="contact-taps"></dd></div>
     </dl>
     <p class="hint" id="metrics-document-note" hidden></p>
+    <section class="panel metrics-section" aria-labelledby="metrics-activity-title">
+      <header><h2 id="metrics-activity-title">Simulacros e incidentes confirmados</h2></header>
+      <div class="body nfc-body">
+        <dl class="metrics-cards">
+          <div><dt>Aperturas en simulacro</dt><dd id="practice-openings"></dd></div>
+          <div><dt>Llamadas simuladas</dt><dd id="practice-contact-taps"></dd></div>
+          <div><dt>Incidentes registrados</dt><dd id="metrics-incidents"></dd></div>
+          <div><dt>Contactos confirmados</dt><dd id="metrics-confirmed-contacts"></dd></div>
+        </dl>
+        <p class="hint">Los simulacros se preparan desde la ficha. Los incidentes se registran tras confirmarlos por separado.</p>
+      </div>
+    </section>
     <section class="panel metrics-section" aria-labelledby="metrics-chart-title">
       <header><h2 id="metrics-chart-title">Aperturas por día</h2></header>
       <div class="body">
@@ -115,11 +127,69 @@
       </div>
     </section>
   </div>
+  <section class="finder metrics-audit" aria-labelledby="incident-title">
+    <h2 id="incident-title">Registrar un incidente confirmado</h2>
+    <form class="metrics-filters" id="incident-form">
+      <label>ID del dispositivo
+        <input id="incident-id" required maxlength="40" pattern="[A-Za-z0-9_\-]+" autocomplete="off" spellcheck="false">
+      </label>
+      <label>Fecha y hora de Venezuela
+        <input id="incident-time" type="datetime-local" required>
+      </label>
+      <label>¿Se confirmó el contacto?
+        <select id="incident-contact">
+          <option value="false">Contacto sin confirmar</option>
+          <option value="true">Sí, contacto confirmado</option>
+        </select>
+      </label>
+      <button class="btn btn-p" id="incident-save" type="submit">Registrar incidente</button>
+    </form>
+    <p id="incident-status" role="status" class="hint"></p>
+    <h3>Últimos incidentes</h3>
+    <p id="incident-list-status" role="status" class="hint"></p>
+    <div class="records-scroll" id="incident-table" hidden>
+      <table class="metrics-table">
+        <thead><tr><th scope="col">ID</th><th scope="col">Hora de Venezuela</th><th scope="col">Contacto</th><th scope="col">Acción</th></tr></thead>
+        <tbody id="incident-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="finder metrics-audit" id="revision" aria-labelledby="review-title">
+    <h2 id="review-title">Revisión de fichas</h2>
+    <p>Las fichas activas con revisión pendiente incluyen las que carecen de fecha o se revisaron hace más de 90 días.</p>
+    <dl class="metrics-cards" id="review-summary" hidden>
+      <div><dt>Fichas activas</dt><dd id="review-active"></dd></div>
+      <div><dt>Sin fecha de consentimiento</dt><dd id="review-consent-count"></dd></div>
+      <div><dt>Revisión pendiente</dt><dd id="review-due-count"></dd></div>
+      <div><dt>Dispositivo principal sin clasificar</dt><dd id="review-type-count"></dd></div>
+    </dl>
+    <label for="review-filter">Ver fichas</label>
+    <select id="review-filter">
+      <option value="pendientes">Activas con pendientes</option>
+      <option value="consentimiento">Activas sin fecha de consentimiento</option>
+      <option value="revision">Activas con revisión pendiente</option>
+      <option value="tipo">Activas con dispositivo principal sin clasificar</option>
+      <option value="todas">Todas</option>
+    </select>
+    <p id="review-status" role="status" class="hint"></p>
+    <div class="records-scroll" id="review-table" hidden>
+      <table class="metrics-table">
+        <thead><tr><th scope="col">Ficha</th><th scope="col">Estado</th><th scope="col">Pendientes</th><th scope="col">Última revisión</th><th scope="col">Acción</th></tr></thead>
+        <tbody id="review-rows"></tbody>
+      </table>
+    </div>
+    <div class="metrics-pagination" id="review-pages" hidden>
+      <button type="button" class="btn btn-o btn-sm" id="review-prev">Anterior</button>
+      <button type="button" class="btn btn-o btn-sm" id="review-next">Siguiente</button>
+    </div>
+  </section>
 </section>
 </div>
 <div class="toast" id="msg" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
 <script src="/assets/admin-common.js"></script>
-<script src="/assets/admin-metrics.js"></script>
+<script src="/assets/admin-metrics.js?v=fichas-2"></script>
+<script src="/assets/admin-activity.js?v=fichas-2"></script>
 </body>
 </html>
