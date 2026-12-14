@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08141c">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Simulación de traslado prehospitalario · REFUA</title>
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/assets/traslado-demo.css">
+  <script src="/assets/traslado-demo.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#mesa">Ir a la simulación</a>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="/aliados.html#traslado-demo">
+        <img src="/assets/logo-icon.png" width="34" height="36" alt="">
+        <span>REFUA<small>Portal de aliados</small></span>
+      </a>
+      <div class="top-actions">
+        <a class="top-link" href="#accesos">Datos por rol</a>
+        <button class="quiet-button" type="button" id="reset-button">Reiniciar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="badge"><span aria-hidden="true"></span> Simulación interactiva</p>
+        <h1 id="hero-title">Traslado<br>prehospitalario</h1>
+        <p class="hero-lead">Prepara el aviso desde la ambulancia, recíbelo en urgencias y sigue el caso hasta la llegada.</p>
+        <a class="hero-start" href="#mesa">Empezar simulación <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-status" aria-label="Estado del traslado">
+        <span class="hero-kicker">Estado del caso</span>
+        <strong id="hero-status">En preparación</strong>
+        <span id="hero-detail">La unidad está preparando el aviso.</span>
+      </div>
+    </section>
+
+    <div class="workspace" id="mesa">
+      <section class="main-column" aria-label="Mesa de traslado">
+        <div class="workspace-nav">
+          <div class="roles" role="group" aria-label="Vista del equipo">
+            <button type="button" data-role="calle" aria-pressed="true">Equipo prehospitalario</button>
+            <button type="button" data-role="urgencias" aria-pressed="false">Urgencias</button>
+          </div>
+          <a class="open-other" id="open-other" href="?vista=urgencias" target="_blank" rel="noopener noreferrer">Abrir urgencias en otra pestaña <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <section class="board" id="sender" aria-labelledby="sender-title">
+          <header class="board-header">
+            <div>
+              <p class="eyebrow">Unidad prehospitalaria · AMB-07</p>
+              <h2 id="sender-title">Preparar aviso de traslado</h2>
+            </div>
+            <button class="signal-button" type="button" id="signal" aria-pressed="false">
+              <span class="signal-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="signal-label">Simular falta de señal</span>
+            </button>
+          </header>
+
+          <div class="sender-stack">
+            <section class="identity" aria-labelledby="patient-title">
+              <div class="patient-avatar" aria-hidden="true">MR</div>
+              <div>
+                <span class="field-label">Identidad consultada · Ficha REFUA</span>
+                <h3 id="patient-title">Mariana Rivas Salcedo</h3>
+                <p>Paciente adulta · Caso de entrenamiento</p>
+              </div>
+              <span class="alert-pill">Alergia a la penicilina</span>
+            </section>
+            <div class="clinical">
+              <div><span class="field-label">Motivo del traslado</span><strong>Colisión vial</strong><p>Paciente consciente al iniciar el traslado.</p></div>
+              <div><span class="field-label">Antecedente declarado</span><strong>Asma</strong><p>Fuente: ficha REFUA. La observación del episodio la aporta la unidad.</p></div>
+            </div>
+            <form id="send-form" class="send-form">
+              <label>Centro receptor
+                <select id="destination">
+                  <option value="bahia">Urgencias · Centro Médico Bahía</option>
+                  <option value="norte">Urgencias · Clínica Costa Norte</option>
+                </select>
+              </label>
+              <label>Llegada estimada
+                <select id="eta">
+                  <option value="8">8 minutos</option>
+                  <option value="12" selected>12 minutos</option>
+                  <option value="18">18 minutos</option>
+                  <option value="25">25 minutos</option>
+                </select>
+              </label>
+              <button class="primary-button" id="send" type="submit">Enviar aviso <span aria-hidden="true">→</span></button>
+            </form>
+            <div class="handoff-feedback" id="sender-feedback" hidden>
+              <div><strong id="sender-feedback-title"></strong><p id="sender-feedback-body"></p></div>
+              <button type="button" class="quiet-button" id="discard" hidden>Cancelar envío pendiente</button>
+              <button type="button" class="quiet-button" data-role="urgencias" id="switch-recipient" hidden>Ver en urgencias <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="board" id="recipient" aria-labelledby="recipient-title" hidden>
+          <header class="board-header">
+            <div>
+              <p class="eyebrow">Equipo receptor · Triaje</p>
+              <h2 id="recipient-title">Bandeja de urgencias</h2>
+            </div>
+            <span class="board-code" id="receiver-code" hidden>TE-024</span>
+          </header>
+          <div class="inbox-empty" id="inbox-empty">
+            <span class="empty-mark" aria-hidden="true">↓</span>
+            <h3>Sin aviso recibido</h3>
+            <p>El resumen se muestra aquí cuando la unidad consigue enviarlo al centro receptor.</p>
+            <button type="button" class="quiet-button" data-role="calle">Ir a la unidad <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="sender-stack" id="inbox" hidden>
+            <div class="receiver-banner"><span class="receiver-dot" aria-hidden="true"></span><div><strong id="inbox-status">Aviso recibido</strong><p id="inbox-destination"></p></div><strong id="inbox-eta" class="inbox-eta"></strong></div>
+            <section class="identity" aria-labelledby="inbox-patient">
+              <div class="patient-avatar" aria-hidden="true">MR</div>
+              <div><span class="field-label">Información compartida por AMB-07</span><h3 id="inbox-patient">Mariana Rivas Salcedo</h3><p>Paciente adulta · Colisión vial</p></div>
+              <span class="alert-pill">Alergia a la penicilina</span>
+            </section>
+            <dl class="received-summary">
+              <div><dt>Observación del traslado</dt><dd>Paciente consciente al iniciar el traslado.</dd></div>
+              <div><dt>Antecedente declarado en REFUA</dt><dd>Asma</dd></div>
+            </dl>
+            <div class="receiver-actions">
+              <p id="inbox-action-note"></p>
+              <button class="primary-button" type="button" id="acknowledge">Confirmar recepción <span aria-hidden="true">✓</span></button>
+              <button class="primary-button" type="button" id="arrive" hidden>Registrar llegada <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="side" aria-label="Seguimiento del caso">
+        <section class="track" aria-labelledby="track-title">
+          <header class="track-header">
+            <div><p class="eyebrow">Caso TE-024</p><h2 id="track-title">Seguimiento</h2></div>
+            <span class="live-dot" aria-hidden="true"></span>
+          </header>
+          <div class="route">
+            <div><span class="route-node route-origin" aria-hidden="true"></span><span>Ambulancia <strong>AMB-07</strong></span></div>
+            <div><span class="route-node route-destination" aria-hidden="true"></span><span>Destino <strong id="route-destination">Centro Médico Bahía</strong></span></div>
+          </div>
+          <ol class="timeline" id="timeline" aria-label="Etapas del traslado">
+            <li data-step="ready"><span class="marker" aria-hidden="true"></span><div><strong>Aviso preparado</strong><small></small></div><time></time></li>
+            <li data-step="sent"><span class="marker" aria-hidden="true"></span><div><strong>Aviso enviado</strong><small></small></div><time></time></li>
+            <li data-step="received"><span class="marker" aria-hidden="true"></span><div><strong>Recepción confirmada</strong><small></small></div><time></time></li>
+            <li data-step="arrived"><span class="marker" aria-hidden="true"></span><div><strong>Paciente recibido</strong><small></small></div><time></time></li>
+          </ol>
+          <div class="track-result" id="track-result" hidden><span>Tiempo hasta la confirmación</span><strong id="ack-time"></strong></div>
+          <p class="track-note" id="track-note">El centro todavía no ha recibido el aviso.</p>
+        </section>
+        <section class="case-log" id="case-log" hidden aria-labelledby="log-title">
+          <h2 id="log-title">Actividad del caso</h2>
+          <ol id="log-list"></ol>
+        </section>
+      </aside>
+    </div>
+
+    <section class="access" id="accesos" aria-labelledby="access-title">
+      <header><h2 id="access-title">Quién interviene en el traslado</h2><p>Distribución propuesta, representada en esta simulación.</p></header>
+      <div class="access-grid">
+        <article><h3>Equipo prehospitalario</h3><p>Documenta el episodio, selecciona el destino y actualiza la llegada estimada.</p></article>
+        <article><h3>Urgencias</h3><p>Recibe el resumen del traslado dirigido a su centro, confirma que lo vio y registra la llegada.</p></article>
+        <article><h3>Administración REFUA</h3><p>Gestiona fichas y dispositivos, acredita aliados y consulta indicadores agregados.</p></article>
+      </div>
+    </section>
+    <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
+    <noscript><p>Activa JavaScript para probar el flujo de traslado.</p></noscript>
+  </main>
+
+  <footer class="shell footer"><span>REFUA · Caso ficticio, sin notificaciones externas</span><a href="/aliados.html#traslado-demo">Volver a aliados <span aria-hidden="true">↗</span></a></footer>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form method="dialog">
+      <h2 id="reset-title">¿Reiniciar el caso?</h2>
+      <p>La simulación volverá a preparación, también en la otra vista de este caso.</p>
+      <div class="dialog-actions">
+        <button class="quiet-button" value="cancel" autofocus>Continuar la prueba</button>
+        <button class="primary-button" value="reset">Reiniciar caso</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
