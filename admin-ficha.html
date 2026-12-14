@@ -8,7 +8,7 @@
 <title>REFUA · Crear o editar ficha</title>
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/admin.css?v=nfc-visible">
+<link rel="stylesheet" href="/assets/admin.css?v=fichas-2">
 </head>
 <body>
 <div class="top"><div class="in">
@@ -60,6 +60,28 @@
       <div class="body nfc-body">
         <p class="hint" id="nfc-empty">Escribe el código del dispositivo y pulsa «Cargar / Buscar». Si es una ficha nueva, guárdala para habilitar la grabación.</p>
         <div id="nfcbox" hidden></div>
+      </div>
+    </section>
+
+    <section class="panel" id="ficha-devices" aria-labelledby="ficha-devices-title" hidden>
+      <header><h2 id="ficha-devices-title">Dispositivos de la ficha</h2></header>
+      <div class="body nfc-body">
+        <p class="hint">Selecciona un dispositivo para ver su enlace y programarlo. El bloqueo se aplica solo al código elegido.</p>
+        <div id="ficha-device-list"></div>
+        <div class="device-actions">
+          <label>Vincular un dispositivo nuevo
+            <select id="ficha-device-type">
+              <option value="pulsera">Pulsera</option><option value="sticker">Sticker</option><option value="tarjeta">Tarjeta</option>
+            </select>
+          </label>
+          <button class="btn btn-o btn-sm" type="button" id="ficha-device-add">Crear y vincular ID</button>
+        </div>
+        <div class="device-actions">
+          <button class="btn btn-o btn-sm" type="button" id="ficha-practice-start" disabled>Preparar simulacro</button>
+          <a class="btn btn-p btn-sm" id="ficha-practice-open" target="_blank" rel="noopener noreferrer" hidden>Abrir prueba</a>
+          <button class="btn btn-o btn-sm" type="button" id="ficha-practice-stop" hidden>Salir de la prueba</button>
+        </div>
+        <p id="ficha-device-status" class="hint" role="status"></p>
       </div>
     </section>
 
@@ -137,12 +159,12 @@
         <header><b>1</b><h2>Dispositivo</h2></header>
         <div class="body g2">
           <div class="f est">
-            <label for="estado">Estado</label>
+            <label for="estado">Estado de la ficha</label>
             <span class="dot" id="estado-dot"></span>
             <select id="estado">
               <option value="inactivo">Inactivo (sin datos / no vendido)</option>
-              <option value="activo">Activo (visible al escanear)</option>
-              <option value="bloqueado">Bloqueado (perdido / reportado)</option>
+              <option value="activo">Activa (habilita sus dispositivos)</option>
+              <option value="bloqueado">Bloqueada (pausa todos sus dispositivos)</option>
             </select>
           </div>
           <div class="f">
@@ -199,9 +221,18 @@
         <header><b>3</b><h2>Información médica crítica</h2></header>
         <div class="body">
           <div class="f">
-            <label for="alergias">Alergias críticas</label>
+            <label for="alergias_estado">Estado de alergias</label>
+            <select id="alergias_estado">
+              <option value="">Según el detalle registrado</option>
+              <option value="declaradas">Alergias declaradas</option>
+              <option value="ninguna_conocida">Ninguna conocida</option>
+              <option value="desconocidas">Información sin confirmar</option>
+            </select>
+          </div>
+          <div class="f">
+            <label for="alergias">Detalle de alergias</label>
             <textarea id="alergias" maxlength="300" placeholder="Ej: Penicilina, AINEs"></textarea>
-            <p class="hint">Si no tiene, escribe «Ninguna conocida»: un campo vacío se muestra como «sin datos» y no es lo mismo.</p>
+            <p class="hint">Si eliges «Ninguna conocida» o «Información sin confirmar», el detalle anterior se sustituye al guardar.</p>
           </div>
           <div class="f">
             <label for="patologias">Patologías de base</label>
@@ -266,6 +297,21 @@
         </div>
       </div>
 
+      <section class="panel" aria-labelledby="review-field-title">
+        <header><h2 id="review-field-title">Revisión de la ficha</h2></header>
+        <div class="body">
+          <p id="ficha-review-status" class="hint"></p>
+          <label class="chk"><input type="checkbox" id="revision_confirmar"> Confirmé la información de esta ficha con la fuente indicada</label>
+          <div class="f">
+            <label for="revision_fuente">Fuente de la confirmación</label>
+            <select id="revision_fuente" disabled>
+              <option value="">Selecciona la fuente</option>
+              <option value="titular">Titular</option><option value="cuidador">Cuidador o familiar</option><option value="profesional">Profesional de salud</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
       <div class="bar"><div class="in">
         <button class="btn btn-o" type="button" onclick="limpiarFormulario()">Limpiar</button>
         <button class="btn btn-ok" id="btn-save" type="submit">💾 Guardar ficha</button>
@@ -277,5 +323,6 @@
 <script src="/assets/vendor/qrcode.js"></script>
 <script src="/assets/admin-qr.js"></script>
 <script src="/assets/admin-nfc.js?v=nfc-visible"></script>
-<script src="/assets/admin-form.js?v=nfc-visible"></script>
+<script src="/assets/admin-devices.js?v=fichas-2"></script>
+<script src="/assets/admin-form.js?v=fichas-2"></script>
 </body></html>
